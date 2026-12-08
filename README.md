@@ -1,6 +1,36 @@
+
 # TLang
 
 TLang is a small, dynamically typed scripting language for straightforward backend APIs. It includes native modules for concurrent HTTP servers, SQLite/PostgreSQL databases, cryptography, configuration, JSON, and validation. Explicit `spawn` and `await` expressions run ordinary calls on bounded Java 21 virtual-thread tasks without introducing async functions, promises, or an event loop.
+
+---
+
+## Table of Contents
+
+- [Key Features](#key-features)
+- [Quickstart](#quickstart)
+- [Coding Examples](#coding-examples)
+- [Documentation Index](#documentation-index)
+- [Project Specifications & Philosophy](#project-specifications--philosophy)
+- [Editor Tooling](#editor-tooling)
+- [Performance Benchmarks](#performance-benchmarks)
+- [Project Structure](#project-structure)
+- [Contributing](#contributing)
+
+---
+
+## Key Features
+
+- Simple, human-readable scripting syntax.
+- Dynamically typed language designed for backend development.
+- Native HTTP server support.
+- SQLite and PostgreSQL database integration.
+- Bounded concurrency using Java 21 virtual threads.
+- Structured background tasks with `spawn` and `await`.
+- Built-in cryptography, JSON, configuration, and validation modules.
+- Reproducible projects with dependency management and lockfiles.
+- VS Code integration with language server support.
+- Cross-platform installers for Linux, macOS, and Windows.
 
 ---
 
@@ -9,17 +39,47 @@ TLang is a small, dynamically typed scripting language for straightforward backe
 ### 1. Install TLang
 
 TLang v0.4.0 is distributed as native installers for Linux, macOS, and Windows.
+
 Download the package for your platform from the
 [v0.4.0 GitHub release](https://github.com/shubhamchaudhary29/TLang/releases/tag/v0.4.0):
 
-- Linux: `tlang_0.4.0_amd64.deb`
-- macOS: `TLang-0.4.0.pkg`
-- Windows: `TLang-0.4.0.msi`
+| Operating System | Installer |
+|------------------|-----------|
+| Linux | `tlang_0.4.0_amd64.deb` |
+| macOS | `TLang-0.4.0.pkg` |
+| Windows | `TLang-0.4.0.msi` |
 
-The installers include the runtime. Java 21 is required only when building from
-source. After installing, `tlang version` should report `TLang version 0.4.0`.
+The installers include the runtime. Java 21 is required only when building from source.
 
-To build from source instead:
+After installation, verify that TLang is available:
+
+```bash
+tlang version
+```
+
+Expected output:
+
+```text
+TLang version 0.4.0
+```
+
+If the command is not recognized, verify that the installation directory is available in your system PATH.
+
+### Building from Source
+
+#### Prerequisites
+
+- Git
+- Java 21 JDK
+- A terminal or PowerShell
+
+Verify your Java installation:
+
+```bash
+java -version
+```
+
+#### Linux and macOS
 
 ```bash
 git clone https://github.com/shubhamchaudhary29/TLang.git
@@ -27,18 +87,49 @@ cd TLang
 ./gradlew installDist
 ```
 
+#### Windows (PowerShell)
+
+```powershell
+git clone https://github.com/shubhamchaudhary29/TLang.git
+cd TLang
+.\gradlew.bat installDist
+```
+
+The generated distribution is located in `build/install/tlang/`.
+
 ### 2. Run a Hello World Script
+
 Create a script named `hello.tiny`:
+
 ```tiny
 show "Hello, World!"
 ```
-With an installed package, execute it with `tlang run hello.tiny`. For a
-source-built distribution, use:
+
+With an installed package, execute it using:
+
+```bash
+tlang run hello.tiny
+```
+
+For a source-built distribution on Linux or macOS:
+
 ```bash
 build/install/tlang/bin/tlang run hello.tiny
 ```
 
-### Reproducible projects
+For a source-built distribution on Windows:
+
+```powershell
+.\build\install\tlang\bin\tlang.bat run hello.tiny
+```
+
+Expected output:
+
+```text
+Hello, World!
+```
+
+### Reproducible Projects
 
 Create a project and install a local or Git dependency with:
 
@@ -52,19 +143,24 @@ tlang run main.tiny
 Commit `tlang.toml` and `tlang.lock`; the generated `.tlang/` cache and install
 tree stays local. Git dependencies are pinned to exact commits, transitive
 graphs are deterministic, and `tlang install --offline` never accesses the
-network. See [Projects and package management](docs/packages.md).
+network.
+
+See [Projects and package management](docs/packages.md).
 
 ---
 
 ## Coding Examples
 
 ### Hello World
+
 ```tiny
 show "Hello, World!"
 ```
 
 ### HTTP Server with Database (SQLite)
+
 A complete HTTP POST endpoint that inserts JSON request payloads into an SQLite table:
+
 ```tiny
 import http
 import db
@@ -85,6 +181,34 @@ server.post("/notes", function taking req and res
 
 show "Server listening on port 8080..."
 server.start()
+```
+
+#### Testing the HTTP Endpoint
+
+Once the server is running, open another terminal and send a POST request.
+
+Linux and macOS:
+
+```bash
+curl -X POST http://localhost:8080/notes \
+  -H "Content-Type: application/json" \
+  -d '{"content":"My first TLang note"}'
+```
+
+Windows PowerShell:
+
+```powershell
+Invoke-RestMethod `
+  -Uri "http://localhost:8080/notes" `
+  -Method Post `
+  -ContentType "application/json" `
+  -Body '{"content":"My first TLang note"}'
+```
+
+Expected response:
+
+```text
+Note created successfully!
 ```
 
 ### PostgreSQL with bounded pooling
@@ -126,6 +250,7 @@ usersRepository.update(42, {name: "Ada"})
 Repositories provide `find`, `exists`, `create`, `update`, `delete`, `count`, and
 `query`. Use repositories for field-checked CRUD, `repository.query()` or
 `connection.table()` for structured queries, and raw SQL for full control.
+
 See the [repository contract](stdlib/db.md#lightweight-repositories).
 
 Common CRUD is available without writing SQL:
@@ -160,6 +285,13 @@ show await first
 show await second
 ```
 
+Expected output:
+
+```text
+11
+21
+```
+
 The callee and arguments are evaluated by the caller before scheduling. `await`
 blocks only its current TLang execution cursor and returns the task result or
 rethrows its structured TLang failure.
@@ -169,6 +301,7 @@ rethrows its structured TLang failure.
 ## Documentation Index
 
 Explore the TLang guides and references:
+
 - **[Getting Started Guide](docs/getting-started.md)**: A step-by-step introduction to installing and writing your first TLang script.
 - **[Language Reference](docs/language-reference.md)**: Human-readable guide to variables, control flow, functions/lambdas, tasks, collections, modules, and `nil`.
 - **[Structured Tasks](docs/tasks.md)**: `spawn`/`await` syntax, execution isolation, errors, limits, HTTP ownership, and limitations.
@@ -187,19 +320,22 @@ Explore the TLang guides and references:
 ## Project Specifications & Philosophy
 
 TLang is built upon strong foundational principles. For details on language semantics and architecture, see:
+
 - **[Language Philosophy (LANGUAGE_PHILOSOPHY.md)](LANGUAGE_PHILOSOPHY.md)**: The developer-experience-first principles guiding TLang's design.
 - **[Language Specification (SPEC.md)](SPEC.md)**: The formal specification of TLang's grammar, AST, and evaluation semantics.
 
 ---
 
-## Editor tooling
+## Editor Tooling
 
 The bundled VS Code extension uses TLang's Java language server for diagnostics,
 hover, definition, references, rename, and context-aware completion. Completion
 includes visible lexical bindings and known native/user-module exports; no
 parallel JavaScript autocomplete implementation is required.
 
-## Performance benchmarks
+---
+
+## Performance Benchmarks
 
 Run the fast compile/correctness smoke check with:
 
@@ -213,5 +349,68 @@ Run the warmed and forked local JMH suite with:
 ./gradlew jmh
 ``````
 
+On Windows PowerShell:
+
+```powershell
+.\gradlew.bat benchmarkSmoke
+.\gradlew.bat jmh
+```
+
 Smoke scores are not performance baselines. See the
 [performance guide](docs/performance.md) before recording or comparing results.
+
+---
+
+## Project Structure
+
+The repository is organized into the following directories:
+
+| Directory | Description |
+|-----------|-------------|
+| `src/` | Language implementation and source code |
+| `docs/` | Language documentation and guides |
+| `examples/` | Example TLang applications |
+| `stdlib/` | Standard library reference documentation |
+| `editors/` | Editor integration and tooling |
+| `gradle/` | Gradle build configuration |
+| `packaging/` | Distribution and installer packaging |
+| `scripts/` | Project utility scripts |
+| `.github/` | GitHub configuration and automation |
+
+---
+
+## Contributing
+
+Contributions to TLang are welcome, including bug fixes, documentation
+improvements, examples, and feature proposals.
+
+Before contributing, please review the
+[Contribution Guidelines](CONTRIBUTING.md).
+
+### Contribution Workflow
+
+1. Fork the repository.
+2. Clone your fork locally.
+3. Create a dedicated branch for your changes.
+4. Implement and review your changes.
+5. Run the relevant tests or validation checks.
+6. Commit your changes with a descriptive message.
+7. Push your branch to your fork.
+8. Open a pull request against the upstream repository.
+
+### Reporting Issues
+
+If you encounter a bug or unexpected behavior, open an issue in the
+[GitHub Issues](https://github.com/shubhamchaudhary29/TLang/issues) section.
+
+When reporting an issue, consider including:
+
+- TLang version.
+- Operating system.
+- Steps to reproduce the issue.
+- Expected and actual behavior.
+- Relevant error messages or a minimal code example.
+
+For language design decisions, refer to the
+[Language Philosophy](LANGUAGE_PHILOSOPHY.md) and
+[Language Specification](SPEC.md).
