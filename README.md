@@ -330,7 +330,7 @@ TLang is built upon strong foundational principles. For details on language sema
 
 The bundled VS Code extension uses TLang's Java language server for diagnostics,
 hover, definition, references, rename, and context-aware completion. Completion
-includes visible lexical bindings and known native/user-module exports; no
+includes visible lexical bindings and known native/user-module exports;no
 parallel JavaScript autocomplete implementation is required.
 
 ---
