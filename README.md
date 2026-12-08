@@ -211,7 +211,7 @@ Run the warmed and forked local JMH suite with:
 
 ```bash
 ./gradlew jmh
-```
+``````
 
 Smoke scores are not performance baselines. See the
 [performance guide](docs/performance.md) before recording or comparing results.
